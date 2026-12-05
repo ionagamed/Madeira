@@ -192,6 +192,7 @@ final class RelayTunnel {
     }
 
     private func openStream(_ id: String) {
+        log("stream \(id.prefix(8)) requested")
         let relay = makeRelayConnection()
         let target = NWConnection(
             host: NWEndpoint.Host(config.targetHost),
@@ -234,6 +235,8 @@ final class RelayBridge {
                     relayReady = true
                     beginPump()
                 })
+            case .waiting(let error):
+                report("relay waiting: \(error)")
             case .failed(let error):
                 close("relay failed: \(error)")
             case .cancelled:
@@ -247,6 +250,10 @@ final class RelayBridge {
             case .ready:
                 targetReady = true
                 beginPump()
+            case .waiting(let error):
+                report("target waiting: \(error)")
+            case .preparing:
+                report("target preparing")
             case .failed(let error):
                 close("target failed: \(error)")
             case .cancelled:
